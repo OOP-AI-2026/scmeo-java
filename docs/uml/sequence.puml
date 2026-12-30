@@ -1,0 +1,28 @@
+@startuml
+actor "MaintenanceManager" as Mgr
+participant "ScmeoApp" as UI
+participant "WekaRiskModelService" as ML
+participant "DatasetSplit" as Split
+participant "SqlitePredictionRepository" as PredRepo
+participant "TicketService" as Service
+participant "SqliteTicketRepository" as TicketRepo
+
+Mgr -> UI : click Train & Evaluate (80/20)
+UI -> ML : loadCsv(path)
+UI -> ML : trainAndEvaluate(samples, 0.8, seed)
+ML -> Split : split(samples, 0.8, seed)
+Split --> ML : DatasetSplit(train, test)
+ML --> UI : EvaluationMetrics
+
+Mgr -> UI : click Predict & Save
+UI -> ML : predictForEquipment(code, features)
+ML --> UI : PredictionRecord
+UI -> PredRepo : save(record)
+PredRepo --> UI : saved
+
+Mgr -> UI : assignTechnician & transition(ASSIGN)
+UI -> Service : assignAndTransition(ticketId, tech, actor, reason)
+Service -> TicketRepo : findById(ticketId)
+TicketRepo --> Service : MaintenanceTicket
+Service -> TicketRepo : save(ticket)
+@enduml

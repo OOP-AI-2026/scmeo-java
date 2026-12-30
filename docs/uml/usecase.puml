@@ -1,0 +1,41 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "CampusReporter" as Reporter
+actor "StaffMember" as Staff
+actor "Technician" as Tech
+actor "SeniorTechnician" as SeniorTech
+actor "MaintenanceManager" as Manager
+actor "SystemAdmin" as Admin
+actor "ExternalDatasetSource" as DatasetSrc
+
+Staff <|-- Tech
+Tech <|-- SeniorTech
+
+rectangle "SCMEO System Boundary" {
+  usecase "UC-01: Report Ticket" as UC1
+  usecase "UC-02: Filter & Search Tickets" as UC2
+  usecase "UC-03: Transition Ticket State" as UC3
+  usecase "UC-04: Train & Evaluate ML Model" as UC4
+  usecase "UC-05: Predict Risk & View History" as UC5
+  usecase "UC-06: Validate Input & Rules" as UC6
+  usecase "UC-07: Escalate SLA Breach" as UC7
+  usecase "UC-08: Export Prediction Report" as UC8
+}
+
+Reporter --> UC1
+Tech --> UC2
+Tech --> UC3
+Manager --> UC2
+Manager --> UC3
+Manager --> UC4
+Manager --> UC5
+Admin --> UC4
+DatasetSrc --> UC4
+
+UC1 ..> UC6 : <<include>>
+UC3 ..> UC6 : <<include>>
+UC7 .> UC3 : <<extend>>
+UC8 .> UC5 : <<extend>>
+@enduml

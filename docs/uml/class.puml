@@ -1,0 +1,115 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "com.scmeo.domain" {
+  interface Identifiable<ID> {
+    +getId(): ID
+  }
+
+  interface Auditable {
+    +addAuditEntry(entry: AuditEntry): void
+    +getAuditHistory(): List<AuditEntry>
+  }
+
+  abstract class BaseEntity<ID> {
+    -id: ID
+    -createdAt: Instant
+    +getId(): ID
+    +getCreatedAt(): Instant
+    +equals(o: Object): boolean
+    +hashCode(): int
+  }
+
+  enum TicketStatus {
+    NEW
+    TRIAGED
+    ASSIGNED
+    IN_PROGRESS
+    BLOCKED
+    RESOLVED
+    CLOSED
+    CANCELLED
+  }
+
+  enum TicketEvent {
+    TRIAGE
+    ASSIGN
+    START_WORK
+    BLOCK
+    UNBLOCK
+    RESOLVE
+    CLOSE
+    CANCEL
+  }
+
+  enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+  }
+
+  class AuditEntry {
+    -timestamp: Instant
+    -actor: String
+    -fromStatus: TicketStatus
+    -toStatus: TicketStatus
+    -reason: String
+  }
+
+  class Technician {
+    -maxActiveTickets: int
+    -activeTicketCount: int
+    +hasCapacity(): boolean
+  }
+
+  abstract class Equipment {
+    -code: String
+    -critical: boolean
+    -ageMonths: int
+    +isCritical(): boolean
+    +calculateEnergyScore(): double
+    +{abstract} estimateMaintenanceCost(): double
+  }
+
+  class ServerRack {
+    -avgPowerKw: double
+    +estimateMaintenanceCost(): double
+  }
+
+  class MaintenanceTicket {
+    -title: String
+    -status: TicketStatus
+    -priority: Priority
+    -diagnosticNotes: String
+    -assignedTechnician: Technician
+    +transition(event: TicketEvent, actor: String, reason: String): void
+    +assignTechnician(tech: Technician): void
+  }
+
+  class TicketStateMachine {
+    +validateAndTransition(ticket: MaintenanceTicket, event: TicketEvent, actor: String, reason: String): TicketStatus
+  }
+
+  class DomainException <<exception>>
+  class ValidationException <<exception>>
+  class InvalidStateTransitionException <<exception>>
+  class CapacityExceededException <<exception>>
+
+  BaseEntity ..|> Identifiable
+  MaintenanceTicket --|> BaseEntity
+  MaintenanceTicket ..|> Auditable
+  Equipment --|> BaseEntity
+  ServerRack --|> Equipment
+
+  MaintenanceTicket "0..*" --> "0..1" Technician : assigned
+  MaintenanceTicket "1" *-- "1..*" AuditEntry : auditTrail
+  MaintenanceTicket --> TicketStatus
+  MaintenanceTicket --> Priority
+  TicketStateMachine ..> MaintenanceTicket : <<use>>
+  TicketStateMachine ..> TicketEvent : <<use>>
+  DomainException <|-- ValidationException
+  DomainException <|-- InvalidStateTransitionException
+  DomainException <|-- CapacityExceededException
+}
+@enduml

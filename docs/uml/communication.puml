@@ -1,0 +1,15 @@
+@startuml
+object "ui:ScmeoApp" as UI
+object "ml:WekaRiskModelService" as ML
+object "predRepo:SqlitePredictionRepository" as PR
+object "svc:TicketService" as SVC
+object "tRepo:SqliteTicketRepository" as TR
+object "db:DatabaseInitializer" as DB
+
+UI -- ML : 1: trainAndEvaluate() / predictForEquipment()
+UI -- PR : 2: save(record) / findAll()
+UI -- SVC : 3: reportTicket() / transitionTicket()
+SVC -- TR : 4: save(ticket) / findByFilter()
+TR -- DB : 5: getConnection()
+PR -- DB : 6: getConnection()
+@enduml

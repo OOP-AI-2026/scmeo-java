@@ -1,0 +1,24 @@
+@startuml
+[*] --> NEW : createTicket()
+
+NEW --> TRIAGED : TRIAGE [priority != null]
+NEW --> CANCELLED : CANCEL [reason.isNotBlank()]
+
+TRIAGED --> ASSIGNED : ASSIGN [technician != null && technician.hasCapacity()]
+TRIAGED --> CANCELLED : CANCEL [reason.isNotBlank()]
+
+ASSIGNED --> IN_PROGRESS : START_WORK [assignedTechnician != null && assignedTechnician.hasCapacity()]
+ASSIGNED --> TRIAGED : CANCEL [reason.isNotBlank()]
+
+IN_PROGRESS --> BLOCKED : BLOCK [reason.isNotBlank()]
+IN_PROGRESS --> RESOLVED : RESOLVE [diagnosticNotes.isNotBlank()]
+
+BLOCKED --> IN_PROGRESS : UNBLOCK [assignedTechnician != null]
+BLOCKED --> CANCELLED : CANCEL [reason.isNotBlank()]
+
+RESOLVED --> CLOSED : CLOSE [auditTrailNotEmpty]
+RESOLVED --> IN_PROGRESS : START_WORK [reason.isNotBlank()]
+
+CLOSED --> [*]
+CANCELLED --> [*]
+@enduml

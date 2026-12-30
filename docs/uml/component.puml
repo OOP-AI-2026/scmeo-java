@@ -1,0 +1,31 @@
+@startuml
+package "scmeo-java" {
+  [UI Module (JavaFX)] as UI
+  [Service Layer] as SVC
+  [Domain & StateMachine] as DOM
+  [ML Engine (Weka)] as ML
+  [Persistence (JDBC/SQLite)] as PERS
+}
+
+interface "TicketOperations" as I_TO
+interface "ModelInference" as I_MI
+interface "TicketStore" as I_TS
+interface "PredictionStore" as I_PS
+
+SVC -down- I_TO
+UI .up.> I_TO
+
+ML -down- I_MI
+UI .up.> I_MI
+SVC .down.> I_MI
+
+PERS -down- I_TS
+SVC .up.> I_TS
+
+PERS -down- I_PS
+UI .up.> I_PS
+
+SVC --> DOM
+ML --> DOM
+PERS --> DOM
+@enduml

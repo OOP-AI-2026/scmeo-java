@@ -1,0 +1,15 @@
+@startuml
+node "Workstation (Windows / Linux)" {
+  node "JVM 21 + JavaFX Runtime" {
+    artifact "scmeo-java-1.0.0-SNAPSHOT.jar"
+  }
+}
+
+node "Local Storage" {
+  artifact "data/scmeo.db (SQLite)"
+  artifact "data/sample_equipment_telemetry.csv"
+}
+
+"scmeo-java-1.0.0-SNAPSHOT.jar" -- "data/scmeo.db" : JDBC / SQLite
+"scmeo-java-1.0.0-SNAPSHOT.jar" -- "data/sample_equipment_telemetry.csv" : File I/O (CSV)
+@enduml

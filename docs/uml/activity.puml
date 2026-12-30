@@ -1,0 +1,33 @@
+@startuml
+|Reporter / Manager|
+start
+:Saisir panne ou lancer entraînement ML;
+
+|ScmeoApp (UI)|
+:Valider champs côté interface;
+if (Entrée valide ?) then (non)
+  :Afficher AlertHelper (erreur);
+  stop
+endif
+
+|TicketService / WekaRiskModelService|
+if (Flux ML ?) then (oui)
+  :Split train/test (sans fuite);
+  :Entraîner & évaluer (Accuracy, Macro-F1);
+  :Prédire & journaliser PredictionRecord;
+else (non)
+  :Appliquer BR-02 (criticité) & BR-01 (capacité);
+  :Exécuter TicketStateMachine;
+  if (Transition autorisée ?) then (non)
+    :Lever DomainException;
+    stop
+  endif
+endif
+
+|SQLite Persistence|
+:Persister ticket / audit / prédiction;
+
+|Reporter / Manager|
+:Consulter table, audit & graphique;
+stop
+@enduml

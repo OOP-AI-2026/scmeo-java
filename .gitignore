@@ -1,0 +1,9 @@
+# Base de données
+*.sql
+*.db
+
+# Maven / build / scripts temporaires
+target/
+cp.txt
+*.class
+*.log
